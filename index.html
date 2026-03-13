@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ATS Friendly Resume Builder</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+
+:root{
+--primary-color:#2c3e50;
+--accent-color:#3498db;
+--bg-color:#f4f7f6;
+--paper-color:#ffffff;
+}
+
+*{
+box-sizing:border-box;
+margin:0;
+padding:0;
+}
+
+body{
+font-family:'Segoe UI',Tahoma,Verdana,sans-serif;
+background:var(--bg-color);
+display:flex;
+height:100vh;
+overflow:hidden;
+}
+
+/* LEFT PANEL */
+
+.editor-panel{
+width:40%;
+padding:2rem;
+background:#fff;
+overflow-y:auto;
+border-right:1px solid #ddd;
+}
+
+.editor-panel h2{
+margin-bottom:20px;
+color:var(--primary-color);
+}
+
+.form-group{
+margin-bottom:15px;
+}
+
+.form-group label{
+font-weight:600;
+font-size:14px;
+display:block;
+margin-bottom:5px;
+}
+
+.form-group input,
+.form-group textarea{
+width:100%;
+padding:10px;
+border:1px solid #ccc;
+border-radius:4px;
+}
+
+.section-title{
+margin-top:25px;
+margin-bottom:10px;
+border-bottom:2px solid var(--accent-color);
+padding-bottom:5px;
+}
+
+.btn-download{
+background:var(--accent-color);
+color:white;
+border:none;
+padding:14px;
+width:100%;
+border-radius:5px;
+cursor:pointer;
+margin-top:20px;
+font-size:16px;
+}
+
+/* RIGHT PANEL */
+
+.preview-panel{
+width:60%;
+background:#555;
+padding:2rem;
+display:flex;
+justify-content:center;
+overflow:auto;
+}
+
+#resume-preview{
+background:white;
+width:210mm;
+min-height:297mm;
+padding:25mm;
+font-family:Arial;
+line-height:1.5;
+}
+
+/* ATS styling */
+
+#resume-preview h1{
+font-size:24pt;
+border-bottom:2px solid black;
+margin-bottom:5px;
+padding-bottom:8px;
+}
+
+.contact{
+text-align:center;
+font-size:10pt;
+margin-bottom:20px;
+}
+
+#resume-preview h3{
+font-size:14pt;
+border-bottom:1px solid #ccc;
+margin-top:20px;
+margin-bottom:10px;
+}
+
+.job-header{
+display:flex;
+justify-content:space-between;
+font-weight:bold;
+font-size:11pt;
+}
+
+p{
+font-size:10pt;
+margin-bottom:6px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="editor-panel">
+
+<h2>Resume Builder</h2>
+
+<div class="section-title">Personal Details</div>
+
+<div class="form-group">
+<label>Name</label>
+<input id="name" oninput="update()">
+</div>
+
+<div class="form-group">
+<label>Job Title</label>
+<input id="title" oninput="update()">
+</div>
+
+<div class="form-group">
+<label>Email</label>
+<input id="email" oninput="update()">
+</div>
+
+<div class="form-group">
+<label>Phone</label>
+<input id="phone" oninput="update()">
+</div>
+
+<div class="form-group">
+<label>Location</label>
+<input id="location" oninput="update()">
+</div>
+
+<div class="form-group">
+<label>Summary</label>
+<textarea id="summary" oninput="update()"></textarea>
+</div>
+
+<div class="section-title">Experience</div>
+
+<div class="form-group">
+<label>Job Title</label>
+<input id="jobtitle" oninput="update()">
+</div>
+
+<div class="form-group">
+<label>Company</label>
+<input id="company" oninput="update()">
+</div>
+
+<div class="form-group">
+<label>Dates</label>
+<input id="dates" oninput="update()">
+</div>
+
+<div class="form-group">
+<label>Description</label>
+<textarea id="desc" oninput="update()"></textarea>
+</div>
+
+<div class="section-title">Education 1</div>
+
+<div class="form-group">
+<label>Degree</label>
+<input id="degree1" oninput="update()">
+</div>
+
+<div class="form-group">
+<label>University</label>
+<input id="school1" oninput="update()">
+</div>
+
+<div class="form-group">
+<label>Year</label>
+<input id="year1" oninput="update()">
+</div>
+
+<div class="section-title">Education 2</div>
+
+<div class="form-group">
+<label>Degree</label>
+<input id="degree2" oninput="update()">
+</div>
+
+<div class="form-group">
+<label>University</label>
+<input id="school2" oninput="update()">
+</div>
+
+<div class="form-group">
+<label>Year</label>
+<input id="year2" oninput="update()">
+</div>
+
+<div class="section-title">Education 3</div>
+
+<div class="form-group">
+<label>Degree</label>
+<input id="degree3" oninput="update()">
+</div>
+
+<div class="form-group">
+<label>University</label>
+<input id="school3" oninput="update()">
+</div>
+
+<div class="form-group">
+<label>Year</label>
+<input id="year3" oninput="update()">
+</div>
+
+<div class="section-title">Technical Skills</div>
+
+<div class="form-group">
+<textarea id="skills" oninput="update()"></textarea>
+</div>
+
+<button class="btn-download" onclick="downloadPDF()">Download PDF</button>
+
+</div>
+
+<div class="preview-panel">
+
+<div id="resume-preview">
+
+<h1 id="out-name">YOUR NAME</h1>
+
+<div class="contact">
+<span id="out-title"></span> |
+<span id="out-email"></span> |
+<span id="out-phone"></span> |
+<span id="out-location"></span>
+</div>
+
+<h3>Professional Summary</h3>
+<p id="out-summary"></p>
+
+<h3>Experience</h3>
+
+<div class="job-header">
+<span id="out-jobtitle"></span>
+<span id="out-dates"></span>
+</div>
+
+<p id="out-company"></p>
+
+<p id="out-desc"></p>
+
+<h3>Education</h3>
+
+<p id="edu1"></p>
+<p id="edu2"></p>
+<p id="edu3"></p>
+
+<h3>Technical Skills</h3>
+
+<p id="out-skills"></p>
+
+</div>
+
+</div>
+
+<script>
+
+function update(){
+
+const set=(id,out)=>{
+
+document.getElementById(out).innerText=
+document.getElementById(id).value || ""
+
+}
+
+set("name","out-name")
+set("title","out-title")
+set("email","out-email")
+set("phone","out-phone")
+set("location","out-location")
+set("summary","out-summary")
+
+set("jobtitle","out-jobtitle")
+set("company","out-company")
+set("dates","out-dates")
+
+document.getElementById("out-desc").innerHTML=
+document.getElementById("desc").value.replace(/\n/g,"<br>")
+
+document.getElementById("edu1").innerText =
+document.getElementById("degree1").value+" - "+
+document.getElementById("school1").value+" ("+
+document.getElementById("year1").value+")"
+
+document.getElementById("edu2").innerText =
+document.getElementById("degree2").value+" - "+
+document.getElementById("school2").value+" ("+
+document.getElementById("year2").value+")"
+
+document.getElementById("edu3").innerText =
+document.getElementById("degree3").value+" - "+
+document.getElementById("school3").value+" ("+
+document.getElementById("year3").value+")"
+
+set("skills","out-skills")
+
+}
+
+
+
+function downloadPDF(){
+
+const { jsPDF } = window.jspdf
+
+const resume=document.getElementById("resume-preview")
+
+const doc=new jsPDF({
+orientation:"portrait",
+unit:"pt",
+format:"a4"
+})
+
+doc.html(resume,{
+
+callback:function(doc){
+doc.save("ATS_Resume.pdf")
+},
+
+margin:[20,20,20,20],
+autoPaging:"text",
+html2canvas:{
+scale:0.7
+}
+
+})
+
+}
+
+</script>
+
+</body>
+</html>
